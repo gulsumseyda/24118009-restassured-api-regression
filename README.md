@@ -12,7 +12,7 @@
 | Rest Assured + Java/Maven/JUnit | `pom.xml`, `src/test/java/...` |
 | Status code kontrolü | Tüm testlerde `.statusCode(...)` |
 | Response body beklenen değer kontrolü | `.body("id", equalTo(1))`, `everyItem`, JSON Schema, POJO'ya çevirme |
-| X süre altında cevap kontrolü | `BaseApiTest.responseSpec` → `expectResponseTime(lessThan(...))` (varsayılan 3000 ms) |
+| X süre altında cevap kontrolü | Her testte `.time(lessThan(MAX_RESPONSE_TIME_MS), TimeUnit.MILLISECONDS)` (BaseApiTest varsayılanı: 3000 ms) |
 | GET örneği | `PostsGetTest` |
 | POST örneği (request body ile) | `PostsCreateTest` (POJO, Map ve ham JSON gövde) |
 | Sunum | `docs/Yazilim_Test_Muhendisligi_Sunum.pptx` |
@@ -21,14 +21,13 @@
 
 ```
 src/test/java/com/example/api
-├── base/BaseApiTest.java        # Ortak request/response specification
-├── config/ApiConfig.java        # base URI, süre eşiği (komut satırından ezilebilir)
-├── model/Post.java              # İstek/cevap POJO'su
+├── base/BaseApiTest.java        # Ortak base URI, JSON header ve log ayarlari
+├── config/ApiConfig.java        # API yol sabitleri
+├── model/PostPayload.java       # İstek/cevap POJO'su
 └── tests/
     ├── PostsGetTest.java        # 8 test (parametrik dahil 11 çalıştırma)
     └── PostsCreateTest.java     # 4 test
 src/test/resources/schemas/post-schema.json   # JSON Schema doğrulaması
-.github/workflows/regression.yml              # CI: her push'ta ve günlük çalışır
 ```
 
 ## Çalıştırma
@@ -41,18 +40,16 @@ mvn test
 
 # Sadece smoke testleri
 mvn test -Dgroups=smoke
-
-# Farklı süre eşiği veya farklı ortam
-mvn test -Dmax.response.time.ms=1500
-mvn test -Dbase.uri=https://staging.example.com
 ```
+
+Yanıt süresi eşiği `BaseApiTest.MAX_RESPONSE_TIME_MS` sabitinden değiştirilebilir.
 
 Raporlar: `target/surefire-reports/`
 
 ## Tasarım kararları (iyi pratikler)
 
-- **Specification yeniden kullanımı:** Base URI, header'lar ve süre kontrolü tek yerde (`BaseApiTest`); testlerde tekrar yok.
-- **Konfigürasyon koddan ayrı:** Ortam ve süre eşiği `-D` parametresiyle değiştirilebilir.
+- **Ortak istek ayarları:** Base URI ve JSON header/loglama ayarları `BaseApiTest` içinde tanımlıdır.
+- **Yanıt süresi kontrolü:** Her test, `BaseApiTest.MAX_RESPONSE_TIME_MS` eşiğini doğrular.
 - **Okunabilir test adları:** `@DisplayName` ve `metot_beklenenDavranis` isimlendirmesi.
 - **Katmanlı doğrulama:** status → header → body değerleri → JSON Schema → POJO.
 - **Pozitif ve negatif senaryo:** 200/201 yanında olmayan kayıt için 404 testi.

@@ -63,10 +63,6 @@
                 <configuration>
                     <argLine>-Duser.language=en -Duser.country=US</argLine>
                     <!-- mvn test -Dgroups=smoke ile etiket bazli calistirma -->
-                    <systemPropertyVariables>
-                        <base.uri>${base.uri}</base.uri>
-                        <max.response.time.ms>${max.response.time.ms}</max.response.time.ms>
-                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

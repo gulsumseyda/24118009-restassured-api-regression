@@ -3,13 +3,15 @@ package com.example.api.tests;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.notNullValue;
 
 import com.example.api.base.BaseApiTest;
 import com.example.api.config.ApiConfig;
-import com.example.api.model.Post;
+import com.example.api.model.PostPayload;
 import io.restassured.http.ContentType;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -27,7 +29,7 @@ class PostsCreateTest extends BaseApiTest {
     @Tag("smoke")
     @DisplayName("POJO govde ile gonderi olusturma: 201, gonderilen alanlar geri doner, id uretilir")
     void createPost_withPojoBody_shouldReturn201AndEchoFields() {
-        Post newPost = new Post(7, "Regresyon testi basligi", "Rest Assured ile yazilmis POST testi");
+        PostPayload newPost = new PostPayload(7, "Regresyon testi basligi", "Rest Assured ile yazilmis POST testi");
 
         given()
                 .spec(requestSpec)
@@ -35,7 +37,7 @@ class PostsCreateTest extends BaseApiTest {
         .when()
                 .post(ApiConfig.POSTS_PATH)
         .then()
-                .spec(responseSpec)                         // x ms altinda cevap
+                .time(lessThan(MAX_RESPONSE_TIME_MS), TimeUnit.MILLISECONDS)
                 .statusCode(201)                            // status code
                 .contentType(ContentType.JSON)
                 .body("id", equalTo(EXPECTED_NEW_ID))      // response body kontrolleri
@@ -58,7 +60,7 @@ class PostsCreateTest extends BaseApiTest {
         .when()
                 .post(ApiConfig.POSTS_PATH)
         .then()
-                .spec(responseSpec)
+                .time(lessThan(MAX_RESPONSE_TIME_MS), TimeUnit.MILLISECONDS)
                 .statusCode(201)
                 .body("id", notNullValue())
                 .body("title", equalTo("Map ile gelen baslik"));
@@ -81,7 +83,7 @@ class PostsCreateTest extends BaseApiTest {
         .when()
                 .post(ApiConfig.POSTS_PATH)
         .then()
-                .spec(responseSpec)
+                .time(lessThan(MAX_RESPONSE_TIME_MS), TimeUnit.MILLISECONDS)
                 .statusCode(201)
                 .body("title", equalTo("Ham JSON baslik"))
                 .body("userId", equalTo(1));
@@ -90,17 +92,17 @@ class PostsCreateTest extends BaseApiTest {
     @Test
     @DisplayName("Olusturma cevabi Post nesnesine donusturulup dogrulanir")
     void createPost_responseShouldDeserializeToPojo() {
-        Post request = new Post(2, "Nesne baslik", "Nesne govde");
+        PostPayload request = new PostPayload(2, "Nesne baslik", "Nesne govde");
 
-        Post response = given()
+        PostPayload response = given()
                 .spec(requestSpec)
                 .body(request)
         .when()
                 .post(ApiConfig.POSTS_PATH)
         .then()
-                .spec(responseSpec)
+                .time(lessThan(MAX_RESPONSE_TIME_MS), TimeUnit.MILLISECONDS)
                 .statusCode(201)
-                .extract().as(Post.class);
+                .extract().as(PostPayload.class);
 
         assertThat(response.getId(), equalTo(EXPECTED_NEW_ID));
         assertThat(response.getTitle(), equalTo(request.getTitle()));
